@@ -5,11 +5,11 @@
       42.3601,
       -71.0589
     ],
-    "widthM": 6000,
+    "widthM": 8000,
     "coastline": true
   },
   "renderVersion": 1,
-  "generated_at": "2026-10-24T15:54:55.533964+00:00",
+  "generated_at": "2026-12-15T02:55:18.525868+00:00",
   "osmnx_version": "2.1.0",
   "overpass_url": "https://overpass-api.de/api",
   "attribution": "© OpenStreetMap contributors",

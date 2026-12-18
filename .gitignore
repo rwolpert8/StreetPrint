@@ -9,3 +9,5 @@ out/
 .env*
 !.env.example
 /public/puzzles/
+/src/data/practice.generated.json
+/output/publishing/

@@ -40,11 +40,13 @@ def generate_puzzle(puzzle, render_version, reuse_graph=False, output=None):
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Review {puzzle['id']}</title>
 <style>body{{margin:24px auto;padding:0 20px;max-width:850px;background:#eaf2fb;color:#1c314b;font:16px system-ui}}img{{width:100%;background:white}}p{{line-height:1.6}}</style>
 <h1>{puzzle['id']} · {name}</h1><p>{settings['widthM']/1000:g} × {settings['widthM']/1000:g} km · North up · Review copy (answer shown)</p>
-<img src="{puzzle['id']}.svg" alt="Street network of {name}"><p>{escape(puzzle['reveal'])}</p>
-<p>Check streets, water, framing, and phone-size readability before enabling this puzzle in puzzles.json.</p>
+<img src="{puzzle['id']}.svg" alt="Street network of {name}">
+<h2>Clues</h2><ol>{''.join(f'<li>{escape(hint or "Missing clue")}</li>' for hint in puzzle['hints'])}</ol>
+<h2>Did you know?</h2><p>{escape(puzzle['reveal'] or 'Missing fact')}</p>
+<p>Check streets, water, framing, and phone-size readability. Run <code>npm run puzzles:report</code> for current text and publishing status.</p>
 <p><a href="https://www.openstreetmap.org/copyright">{ATTRIBUTION}</a></p></html>'''
     stem.with_suffix(".html").write_text(html, encoding="utf-8")
-    print(f"Preview: {stem.with_suffix('.html')}\nAfter reviewing, set enabled to true in puzzles.json and run npm run assets.", flush=True)
+    print(f"Preview: {stem.with_suffix('.html')}\nRun npm run puzzles:report to review the current publishing queue.", flush=True)
 
 
 if __name__ == "__main__":
@@ -57,7 +59,8 @@ if __name__ == "__main__":
     ox.settings.overpass_url = args.overpass_url
     ox.settings.requests_timeout = 180
     try:
-        request = json.load(sys.stdin)
+        # Node writes UTF-8 bytes, even when Windows uses a different text encoding.
+        request = json.load(sys.stdin.buffer)
         generate_puzzle(request["puzzle"], request["renderVersion"], args.reuse_graph)
     except Exception as error:
         print(f"Generation failed: {error}\nCheck the definition or retry later if Overpass is busy. Existing outputs are kept if downloading fails.", file=sys.stderr)

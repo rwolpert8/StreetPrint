@@ -1,4 +1,4 @@
-import definitions from "../../puzzles.json";
+import practice from "./practice.generated.json";
 import snapshot from "./city-catalogue.json";
 
 export type Continent = "Africa" | "Asia" | "Europe" | "North America" | "South America" | "Oceania";
@@ -56,4 +56,4 @@ export function mergePuzzleCities(base: City[], answers: City[]): City[] {
 }
 
 export const cities = mergePuzzleCities(catalogueCities,
-  definitions.puzzles.filter((puzzle) => puzzle.enabled).map((puzzle) => puzzle.city as City));
+  (practice as { city: City }[]).map((puzzle) => puzzle.city));

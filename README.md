@@ -4,29 +4,24 @@ A daily city-guessing game, starting with an offline map experiment.
 
 ## Generate your own puzzles
 
-Edit [`puzzles.json`](puzzles.json), generate a draft, review it, then enable it.
-The file supplies the map settings, city search entry, answer, two clues, and reveal text.
-Boston (`study-006`) is included as a worked example.
+New drafts use an 8 × 8 km crop. Review the map, clues, fun fact and upcoming
+schedule together in the local publishing report.
 
 ```powershell
-npm run puzzles:list
-npm run puzzles:check
-npm run puzzles:generate -- study-006
-Start-Process output/puzzles/study-006.html
+npm run puzzles:report
+Start-Process output/publishing/index.html
 ```
 
-After reviewing, set `enabled` to `true`, run `npm run assets`, and start the game
-with `npm run dev` (or refresh if it is already running). These are local tools;
-they do not call Codex or use AI tokens.
-
-See [the complete generation guide](docs/GENERATING-PUZZLES.md) for field meanings,
-setup, regeneration, enabling puzzles, and troubleshooting.
+Use `npm run cities:find -- "London United Kingdom"` and
+`npm run puzzles:new -- gb-london` to start a draft. Edit its entry in
+[puzzles.json](puzzles.json) and use the printed ID to generate the map.
+Choose **ready** to reserve it for a future daily puzzle or **practice** to
+make it playable. Run `npm run puzzles:check` before committing.
+See the [publishing guide](docs/GENERATING-PUZZLES.md) for all steps.
 
 ## Frontend preview
 
-The Next.js prototype has nine playable puzzles: Paris (001), Tokyo (002),
-NYC (003), Barcelona (004), Sydney (005), Boston (006), Vancouver (007),
-Buenos Aires (008), and Kuala Lumpur (009), with light-blue water,
+The Next.js prototype uses practice puzzles with light-blue water,
 map zoom, city autocomplete, and six guesses. Select a city, then press
 **Submit guess** (or press Enter again after selecting). Feedback is red for a
 different continent, yellow for the same continent but a different country, blue
@@ -86,7 +81,7 @@ Open the Local URL printed by Next.js (normally `http://127.0.0.1:3000`).
 No API keys or Python installation are needed to run the frontend. Before dev
 and production builds, `scripts/prepare-assets.mjs` validates `puzzles.json` and
 copies enabled SVGs from `output/puzzles/` to `public/puzzles/`, changing their
-cream backgrounds to white to match the UI. Missing or outdated maps fail with
+cream backgrounds to white to match the UI. Missing or outdated practice and ready maps fail with
 the command needed to regenerate them.
 The source maps stay in the offline experiment outputs. Don't hand-edit the copies.
 
@@ -108,7 +103,8 @@ npm start         # Serve that production build
 - `src/lib/progress.ts` validates saved records, reconstructs rounds, and guards storage access.
 - `src/components/how-to-play.tsx` renders the centered instructions dialog.
 - `src/lib/game.ts` contains the independently tested distance/bearing calculations,
-  feedback hierarchy, and round transitions; `src/data/puzzle.ts` reads enabled definitions from `puzzles.json`.
+  feedback hierarchy, and round transitions.
+- `src/data/puzzle.ts` reads the practice-only definitions in `src/data/practice.generated.json`.
 - `src/lib/city-search.ts` contains the UI-independent matching and ranking logic.
 - `src/data/cities.ts` combines the checked-in GeoNames catalogue with enabled puzzle cities.
   It includes 11,609 guessable cities, region labels, alternate names, and reference coordinates.
@@ -251,8 +247,8 @@ Read `experiments/generate.py` in this order:
 
 ## Decisions to evaluate before building the game
 
-- **Coverage:** start at 6 km for every city. Compare 8 km if the crop is too local;
-  avoid fitting each city independently, which would break the equal-scale rule.
+- **Coverage** now defaults to 8 × 8 km for new puzzles. The earlier comparisons
+  use the original 6 km scale.
 - **Road filter:** `drive` is a legible baseline, but omits pedestrian-only
   streets. `all_public` adds public paths and can become visually dense. Apply the
   same rule to all cities once we choose it.

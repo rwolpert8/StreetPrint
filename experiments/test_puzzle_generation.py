@@ -17,6 +17,9 @@ spec.loader.exec_module(generator)
 class PuzzleGenerationTests(unittest.TestCase):
     def test_complete_output_and_changed_crop_uses_another_graph(self):
         puzzle = json.loads((ROOT / "puzzles.json").read_text(encoding="utf-8"))["puzzles"][-1]
+        puzzle["city"]["name"] = "Brasília"
+        puzzle["hints"] = ["A & B", "<Specific>"]
+        puzzle["reveal"] = "Boston’s Back Bay"
         with TemporaryDirectory(prefix="streetprint-test-") as folder:
             output = Path(folder)
             with patch.object(generator, "load_streets", return_value=([LineString([(0, 0), (10, 10)])], None)) as streets:
@@ -26,7 +29,12 @@ class PuzzleGenerationTests(unittest.TestCase):
                     receipt = json.loads((output / f"{puzzle['id']}.json").read_text())
                     self.assertEqual(receipt["map"], puzzle["map"])
                     self.assertIn("<svg", (output / f"{puzzle['id']}.svg").read_text())
-                    self.assertIn("Review copy", (output / f"{puzzle['id']}.html").read_text())
+                    html = (output / f"{puzzle['id']}.html").read_text(encoding="utf-8")
+                    self.assertIn("Review copy", html)
+                    self.assertIn("Brasília", html)
+                    self.assertIn("A &amp; B", html)
+                    self.assertIn("&lt;Specific&gt;", html)
+                    self.assertIn("Boston’s Back Bay", html)
                     puzzle["map"]["center"][0] += 0.01
                     generator.generate_puzzle(puzzle, 1, True, output)
                     self.assertNotEqual(original_key, streets.call_args.args[0]["id"])

@@ -6,46 +6,77 @@ game itself serves saved SVGs and needs no map API key.
 
 ## Your normal workflow
 
-Open PowerShell in the StreetPrint project folder. Your existing `.venv` is
-already set up on this computer. The only authoring file you need is
-[`puzzles.json`](../puzzles.json).
+Open PowerShell in the project folder. This example uses London. Substitute
+the city ID from the search and the puzzle ID printed by `puzzles:new`.
 
-1. Find your city's existing catalogue entry with `npm run cities:find -- "City Country"`.
-   Copy the matching `city` object, retaining its city ID to avoid duplicate guesses.
-   Copy a puzzle entry in `puzzles.json`, give the puzzle an unused ID,
-   update its city and map details, and start with `"enabled": false`.
-   The Boston definition below shows the required fields; use a new ID for a new puzzle.
-2. Check the file and generate just that puzzle:
+1. **Start an 8 × 8 km draft.**
 
    ```powershell
-   npm run puzzles:check
-   npm run puzzles:generate -- study-006
+   npm run cities:find -- "London United Kingdom"
+   npm run puzzles:new -- gb-london
    ```
 
-3. Open the generated review page:
+   Add `--coastline` after the city ID for a coastal crop. Inland water is
+   always included. The command appends the next puzzle number to
+   [puzzles.json](../puzzles.json) and reuses the city details for repeat crops.
+   Check the map centre and fill in the two blank `hints` and the `reveal`.
+   You can generate before the text is finished.
+
+2. **Generate one map and review your queue.**
 
    ```powershell
-   Start-Process output/puzzles/study-006.html
+   npm run puzzles:generate -- study-014
+   npm run puzzles:report
+   Start-Process output/publishing/index.html
    ```
 
-4. Inspect the map at desktop and narrow window sizes. Check the water, streets,
-   framing, and whether the pattern makes a reasonable puzzle. Adjust `map.center`
-   if needed, then rerun generation. Keep `widthM: 6000` for comparable scale.
-5. When you are happy, change `"enabled": false` to `"enabled": true`, then:
+   Inspect water, streets and framing at desktop and phone widths. Click a
+   map to see it full size. Check that the second clue is more specific and
+   that the fact is accurate. Rerun the report and refresh after editing text.
+   Regenerate the SVG only when you change the crop or coastline setting.
+   The individual HTML beside each SVG is a snapshot from generation time.
 
-   ```powershell
-   npm run assets
-   npm run dev
-   ```
+3. **Choose one destination after review.**
 
-   If the dev server is already running, only run `npm run assets` and refresh
-   the browser. The puzzle and its answer city join the game automatically.
-   No TypeScript or asset-copy list needs editing. In production, rebuild/deploy
-   when you are ready; enabling a puzzle locally does not deploy anything.
+   | Goal | Command |
+   | --- | --- |
+   | Reserve for a future daily puzzle | `npm run puzzles:status -- study-014 ready` |
+   | Show in practice | `npm run puzzles:status -- study-014 practice` |
+   | Return to editing | `npm run puzzles:status -- study-014 draft` |
 
-Use `npm run puzzles:list` to see all IDs, draft/enabled states, and which maps
-need generation. `puzzles:check` validates every definition but requires maps
-only for enabled puzzles. Adding a draft will not break the current game.
+   Marking a puzzle ready or playable confirms your visual review. Both require
+   a current map, two nonempty clues and a fun fact. After changing practice,
+   run `npm run assets` and refresh a running game, or start with `npm run dev`.
+   Changing a map invalidates that puzzle's saved rounds. Nothing deploys automatically.
+
+4. **Check before committing.** Run `npm run puzzles:check`. It checks map
+   settings, text and the schedule. Drafts may have empty text slots or missing
+   maps. All definitions still need valid IDs, cities, map settings and field types.
+   Asterisks identify older or experimental map sizes. Open dates are informational.
+
+## Plan a week
+
+The report shows seven UTC dates starting today. Use
+`npm run puzzles:report -- 2026-12-28` to preview a different week.
+To reserve a day, add a row to [schedule.json](../schedule.json) after marking
+the puzzle ready. For example, once study-014 exists and is ready, use
+
+```json
+{
+  "days": [
+    { "date": "2026-12-28", "puzzleId": "study-014" }
+  ]
+}
+```
+
+Each date must exist and appear once. Only hidden ready puzzles qualify.
+Remove a reservation before moving its puzzle to practice or draft.
+Commit schedule changes with the definitions and maps. This calendar is for
+planning. The game still runs in practice mode.
+
+The practice build includes only enabled puzzle definitions and maps.
+A public Git repository still lets anyone read committed answers and dates.
+Keep future puzzles in a private checkout if spoilers matter.
 
 ## What to put in the definition
 
@@ -67,7 +98,7 @@ The file has `"schemaVersion": 1` and a `"puzzles"` array. Each puzzle looks lik
   },
   "map": {
     "center": [42.3601, -71.0589],
-    "widthM": 6000,
+    "widthM": 8000,
     "coastline": true
   },
   "hints": [
@@ -79,7 +110,8 @@ The file has `"schemaVersion": 1` and a `"puzzles"` array. Each puzzle looks lik
 ```
 
 - **id:** unique puzzle number, `study-006` or higher. Keep existing IDs stable.
-- **enabled:** whether the puzzle appears in the game. Generate and review first.
+- **enabled** determines practice visibility. A hidden puzzle is a draft unless
+  it has `"ready": true`. Use the status command to set these flags together.
 - **city.id:** stable city identifier, such as `us-boston` or `geonames-4140963`.
   Look it up with `npm run cities:find -- "City Country"` and reuse the returned ID.
   Use the same ID when
@@ -97,8 +129,8 @@ The file has `"schemaVersion": 1` and a `"puzzles"` array. Each puzzle looks lik
   when there are none. Optional `city.region` helps distinguish same-name cities.
 - **map.center:** `[latitude, longitude]` of the map crop. This can differ from
   the city reference point—for example, our NYC crop focuses on Midtown.
-- **map.widthM:** square width in metres. Use `6000` to match the current puzzles;
-  the supported range is 1000–20000. The game's scale caption follows this value.
+- **map.widthM** is the square width in metres. New puzzles default to `8000`.
+  The supported range is 1000–20000. The game's scale caption follows this value.
 - **map.coastline:** `true` adds coastal fill where coastline crosses the crop.
   Use it for coastal cities. Inland water is always requested either way.
 - **hints:** exactly two nonempty strings, in order. The first appears after two
@@ -129,7 +161,8 @@ Generation produces these files in `output/puzzles/`:
 Commit `puzzles.json` and generated SVG/JSON/HTML files when saving your work.
 The first five maps were imported from the earlier experiments; their old
 galleries remain available. Their new review HTML is created on regeneration.
-`public/puzzles/` contains disposable frontend copies and is ignored by Git.
+`public/puzzles/`, `src/data/practice.generated.json` and `output/publishing/`
+are generated locally and ignored by Git.
 Do not hand-edit SVGs or generation records. New definitions use only
 `output/puzzles/`; `experiments/cities.json` remains for the old comparison tools.
 

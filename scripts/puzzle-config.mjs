@@ -9,7 +9,7 @@ const text = (value) => typeof value === "string" && value.trim().length > 0;
 const coordinate = (value, limit) => typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= limit;
 
 // Shared by generation and asset preparation: invalid drafts fail before any downloads.
-export function validateDefinitions(data) {
+export function validateDefinitions(data, { allowIncomplete = false } = {}) {
   check(data?.schemaVersion === 1 && Array.isArray(data.puzzles), "puzzles.json must have schemaVersion: 1 and a puzzles array.");
   const ids = new Set();
   const cities = new Map();
@@ -19,6 +19,8 @@ export function validateDefinitions(data) {
     check(!ids.has(puzzle.id), `${label}: duplicate puzzle ID.`);
     ids.add(puzzle.id);
     check(typeof puzzle.enabled === "boolean", `${label}: enabled must be true or false.`);
+    check(puzzle.ready === undefined || typeof puzzle.ready === "boolean", `${label}: ready must be true or false.`);
+    check(!(puzzle.enabled && puzzle.ready), `${label}: ready puzzles must be hidden from practice.`);
     const city = puzzle.city;
     check(city && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(city.id), `${label}: city.id must be a lowercase ID such as us-boston.`);
     check(text(city.name) && text(city.country), `${label}: city name and country are required.`);
@@ -33,21 +35,31 @@ export function validateDefinitions(data) {
     check(map && Array.isArray(map.center) && map.center.length === 2 && coordinate(map.center[0], 90) && coordinate(map.center[1], 180), `${label}: map.center must be [latitude, longitude].`);
     check(Number.isInteger(map.widthM) && map.widthM >= 1000 && map.widthM <= 20000, `${label}: map.widthM must be an integer from 1000 to 20000.`);
     check(typeof map.coastline === "boolean", `${label}: map.coastline must be true or false.`);
-    check(text(puzzle.reveal), `${label}: reveal text is required.`);
-    check(Array.isArray(puzzle.hints) && puzzle.hints.length === 2 && puzzle.hints.every(text),
+    const validCopy = allowIncomplete ? (value) => typeof value === "string" : text;
+    check(validCopy(puzzle.reveal), `${label}: reveal text is required.`);
+    check(Array.isArray(puzzle.hints) && puzzle.hints.length === 2 && puzzle.hints.every(validCopy),
       `${label}: hints must contain two nonempty clues, broad first and specific second.`);
   }
   return data.puzzles;
 }
 
-export async function readDefinitions() {
-  let data;
-  try { data = JSON.parse(await readFile(new URL("puzzles.json", root), "utf8")); }
+export async function readProject(base = root) {
+  let data, source;
+  try {
+    source = await readFile(new URL("puzzles.json", base), "utf8");
+    data = JSON.parse(source);
+  }
   catch (error) { throw new Error(`Cannot read puzzles.json: ${error.message}`); }
-  const definitions = validateDefinitions(data);
-  const catalogue = JSON.parse(await readFile(new URL("src/data/city-catalogue.json", root), "utf8"));
+  const definitions = validateDefinitions(data, { allowIncomplete: true });
+  const catalogue = JSON.parse(await readFile(new URL("src/data/city-catalogue.json", base), "utf8"));
   validateCatalogueReferences(definitions, catalogue);
-  return definitions;
+  return { base, source, data, catalogue };
+}
+
+export async function readDefinitions() {
+  const { data } = await readProject();
+  validateDefinitions({ ...data, puzzles: data.puzzles.filter((p) => p.enabled || p.ready) });
+  return data.puzzles;
 }
 
 // A second ID for an imported answer would turn a correct guess into a loss.

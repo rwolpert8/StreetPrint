@@ -145,7 +145,7 @@
           42.3601,
           -71.0589
         ],
-        "widthM": 6000,
+        "widthM": 8000,
         "coastline": true
       },
       "hints": ["This city is in New England, in the northeastern United States.", "Its Freedom Trail links historic sites associated with the American Revolution."],
@@ -196,7 +196,7 @@
     },
     {
       "id": "study-009",
-      "enabled": true,
+      "enabled": false,
       "city": {
         "id": "my-kuala-lumpur",
         "name": "Kuala Lumpur",
