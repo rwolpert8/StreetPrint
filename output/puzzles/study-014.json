@@ -1,0 +1,17 @@
+{
+  "id": "study-014",
+  "map": {
+    "center": [
+      37.5395,
+      126.989
+    ],
+    "widthM": 8000,
+    "coastline": false
+  },
+  "renderVersion": 1,
+  "generated_at": "2026-12-18T19:26:33.910648+00:00",
+  "osmnx_version": "2.1.0",
+  "overpass_url": "https://overpass-api.de/api",
+  "attribution": "© OpenStreetMap contributors",
+  "data_note": "Responses may be cached; generation time is not a data snapshot date."
+}
