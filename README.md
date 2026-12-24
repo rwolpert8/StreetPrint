@@ -49,6 +49,18 @@ Use the numbered practice selector to switch maps without showing the city names
 Switching resets map zoom and restores the selected puzzle's own saved round.
 These are fixed practice puzzles, not a scheduled daily game.
 
+### Sharing results
+
+After a win or loss, open **Preview spoiler-free results** to see the exact text.
+**Copy results** copies it to the clipboard. **Share results** opens the device's
+share menu when available. If copying is blocked, the preview opens with the text
+selected for manual copying. Restored rounds support the same controls.
+
+The message includes the practice number, guesses used (or `X/6` for a loss)
+and one line per guess. Each line pairs the feedback color with a direction
+toward the answer, a dash for an unavailable direction or 🎯 for a correct guess.
+City names, distances, clues, the map and the answer stay out of the message.
+
 ### Saved progress
 
 Every valid guess saves immediately to `localStorage`. Refreshing or returning

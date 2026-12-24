@@ -6,7 +6,9 @@ import type { Puzzle } from "@/data/puzzle";
 import { cityLabel } from "@/lib/city-search";
 import { FEEDBACK, formatDistance, geography, HINT_THRESHOLDS, judge, MAX_GUESSES, unlockedHintCount, type Units } from "@/lib/game";
 import { useSavedRound } from "@/lib/use-saved-round";
+import { formatPracticeResult } from "@/lib/share";
 import { CitySearch } from "./city-search";
+import { ShareResults } from "./share-results";
 
 export function GameRound({ puzzle }: { puzzle: Puzzle }) {
   const { round, ready, available, guess, restart } = useSavedRound(puzzle);
@@ -16,6 +18,7 @@ export function GameRound({ puzzle }: { puzzle: Puzzle }) {
   const outcome = useRef<HTMLDivElement>(null);
   const restartDialog = useRef<HTMLDialogElement>(null);
   const complete = round.status !== "playing";
+  const shareText = formatPracticeResult(round, puzzle);
   const duplicate = selected && round.guesses.some((guess) => guess.id === selected.id);
   const lastGuess = round.guesses.at(-1);
   const hintCount = unlockedHintCount(round, puzzle.target);
@@ -78,6 +81,7 @@ export function GameRound({ puzzle }: { puzzle: Puzzle }) {
         <h4><span aria-hidden="true">💡</span> Did you know?</h4>
         <p>{puzzle.reveal}</p>
       </div>
+      {shareText && <ShareResults text={shareText} />}
       <button className="secondary-button" type="button" onClick={() => restartDialog.current?.showModal()}>Play again</button>
       <span className="replay-note">Replay this practice puzzle.</span>
     </div>}
